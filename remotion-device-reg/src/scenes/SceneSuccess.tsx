@@ -7,15 +7,17 @@ import {
 } from "remotion";
 import { COLORS } from "./PhoneFrame";
 
-// Scene 3: Success — matches Figma node 71:3409 (Retail success)
-// Green checkmark scales in → title → subtitle → continue button
+// Scene 3: Success — Figma node 71:3409
+// Exact tokens:
+//  - Success icon: 128×128 circle bg #F4FBF6, inner check 86×86 #28A745
+//  - Title:    "Амжилттай" — Manrope Bold 16/1.6, #242424
+//  - Subtitle: "Таны төхөөрөмж амжилттай баталгаажлаа" — Medium 16/1.6, #75808A
+//  - Button:   "Үргэлжлүүлэх" — #0054A6 bg, 50h, 16r, white 16 SemiBold
 
-export const SceneSuccess: React.FC<{ sceneStart: number }> = ({
-  sceneStart,
-}) => {
-  const frame = useCurrentFrame();
+export const SceneSuccess: React.FC = () => {
   const { fps } = useVideoConfig();
-  const local = frame - sceneStart;
+  // Frame is already rebased to scene-local by the parent <Sequence>.
+  const local = useCurrentFrame();
 
   const circleScale = spring({
     frame: local,
@@ -50,13 +52,9 @@ export const SceneSuccess: React.FC<{ sceneStart: number }> = ({
     extrapolateRight: "clamp",
   });
 
-  // Pulsing ring
-  const ringScale = interpolate(
-    local % 40,
-    [0, 40],
-    [1, 1.4]
-  );
-  const ringOp = interpolate(local % 40, [0, 40], [0.5, 0]);
+  // Subtle pulse behind the circle
+  const ringScale = interpolate(local % 40, [0, 40], [1, 1.35]);
+  const ringOp = interpolate(local % 40, [0, 40], [0.4, 0]);
 
   return (
     <div
@@ -65,57 +63,71 @@ export const SceneSuccess: React.FC<{ sceneStart: number }> = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        padding: "0 24px",
+        padding: "0 20px",
+        background: COLORS.bgWhite,
       }}
     >
       <div
         style={{
-          marginTop: 180,
+          marginTop: 245,
           position: "relative",
-          width: 140,
-          height: 140,
+          width: 128,
+          height: 128,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {/* Pulse */}
+        {/* Pulse behind */}
         <div
           style={{
             position: "absolute",
-            width: 130,
-            height: 130,
-            borderRadius: 65,
+            width: 128,
+            height: 128,
+            borderRadius: 64,
             background: COLORS.success,
             opacity: ringOp,
             transform: `scale(${ringScale})`,
           }}
         />
-        {/* Circle */}
+        {/* Accent bg circle (128, #F4FBF6) */}
         <div
           style={{
-            width: 130,
-            height: 130,
-            borderRadius: 65,
-            background: COLORS.success,
+            width: 128,
+            height: 128,
+            borderRadius: 60,
+            background: COLORS.successBg,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             transform: `scale(${circleScale})`,
-            boxShadow: "0 20px 40px rgba(34,197,94,0.35)",
           }}
         >
-          <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
-            <path
-              d="M18 35l12 12 22-24"
-              stroke="#fff"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray="70"
-              strokeDashoffset={70 - 70 * checkDraw}
-            />
-          </svg>
+          {/* Inner solid green circle with check */}
+          <div
+            style={{
+              width: 86,
+              height: 86,
+              borderRadius: 43,
+              background: COLORS.success,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 10px 24px rgba(40,167,69,0.35)",
+            }}
+          >
+            <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+              <path
+                d="M12 24l8 8 15-16"
+                stroke="#fff"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="48"
+                strokeDashoffset={48 - 48 * checkDraw}
+              />
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -123,9 +135,10 @@ export const SceneSuccess: React.FC<{ sceneStart: number }> = ({
         style={{
           opacity: titleOp,
           transform: `translateY(${titleY}px)`,
-          marginTop: 40,
-          fontSize: 26,
+          marginTop: 24,
+          fontSize: 20,
           fontWeight: 700,
+          lineHeight: 1.6,
           color: COLORS.text,
         }}
       >
@@ -135,31 +148,30 @@ export const SceneSuccess: React.FC<{ sceneStart: number }> = ({
       <div
         style={{
           opacity: subOp,
-          marginTop: 14,
-          fontSize: 14,
+          marginTop: 0,
+          fontSize: 16,
+          fontWeight: 500,
+          lineHeight: 1.6,
           color: COLORS.subtle,
           textAlign: "center",
-          lineHeight: 1.5,
-          padding: "0 12px",
+          width: 297,
         }}
       >
-        Таны төхөөрөмж амжилттай бүртгэгдлээ.
-        <br />
-        Үргэлжлүүлэн нэвтрэнэ үү.
+        Таны төхөөрөмж амжилттай баталгаажлаа
       </div>
 
       <div
         style={{
           marginTop: "auto",
           width: "100%",
-          paddingBottom: 40,
+          paddingBottom: 42,
           opacity: btnOp,
         }}
       >
         <div
           style={{
-            height: 52,
-            borderRadius: 12,
+            height: 50,
+            borderRadius: 16,
             background: COLORS.primary,
             color: "#fff",
             fontSize: 16,

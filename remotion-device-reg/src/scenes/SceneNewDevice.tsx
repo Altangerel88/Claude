@@ -7,15 +7,18 @@ import {
 } from "remotion";
 import { COLORS } from "./PhoneFrame";
 
-// Scene 1: New Device — matches Figma nodes 71:3272 / 71:3340
-// Shield icon → title → description → form fields → checkbox & button activate
+// Scene 1: New Device — Figma node 71:3272
+// Exact tokens:
+//  - Title:    Шинэ төхөөрөмж — Manrope Bold 20/1.6, #242424
+//  - Subtitle: Manrope Medium 16/1.6, #75808A
+//  - Checkbox pill: bg #E8F3FD, 50h, 16r, label Manrope SemiBold 16, #75808A
+//  - Form input: bg #FFFFFF, 60h, 18r, label 12 Medium #75808A, value 16 SemiBold #242424
+//  - Shield icon inside 107 circle
 
-export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
-  sceneStart,
-}) => {
-  const frame = useCurrentFrame();
+export const SceneNewDevice: React.FC = () => {
   const { fps } = useVideoConfig();
-  const local = frame - sceneStart;
+  // Frame is already rebased to scene-local by the parent <Sequence>.
+  const local = useCurrentFrame();
 
   const shieldScale = spring({
     frame: local,
@@ -41,47 +44,38 @@ export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
     extrapolateRight: "clamp",
   });
 
-  // Checkbox activates at frame 85, button turns blue at 95
+  // Checkbox gets checked at frame 85
   const checked = local >= 85;
   const checkScale = spring({
     frame: Math.max(0, local - 85),
     fps,
     config: { damping: 9, stiffness: 200 },
   });
-  const buttonActive = interpolate(local, [95, 110], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const buttonPress = interpolate(local, [118, 125, 132], [1, 0.96, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
   return (
     <div
       style={{
-        padding: "40px 24px 24px",
+        padding: "77px 20px 24px",
         height: "100%",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
       }}
     >
-      {/* Shield icon */}
+      {/* Shield icon in 107 circle */}
       <div
         style={{
-          width: 104,
-          height: 104,
-          borderRadius: 52,
+          width: 107,
+          height: 107,
+          borderRadius: 54,
           background: COLORS.primaryLight,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           transform: `scale(${shieldScale})`,
-          marginTop: 30,
         }}
       >
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="none">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
           <path
             d="M12 2L4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3z"
             fill={COLORS.primary}
@@ -104,8 +98,9 @@ export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
           opacity: titleOp,
           transform: `translateY(${titleY}px)`,
           marginTop: 32,
-          fontSize: 24,
+          fontSize: 20,
           fontWeight: 700,
+          lineHeight: 1.6,
           color: COLORS.text,
         }}
       >
@@ -115,37 +110,40 @@ export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
       <div
         style={{
           opacity: descOp,
-          marginTop: 14,
-          fontSize: 14,
+          marginTop: 4,
+          fontSize: 16,
+          fontWeight: 500,
+          lineHeight: 1.6,
           color: COLORS.subtle,
           textAlign: "center",
-          lineHeight: 1.5,
-          padding: "0 8px",
+          width: 371,
         }}
       >
-        Та уг төхөөрөмжөөс анх удаа нэвтэрч
-        <br />
-        байгаа тул мэдээллээ баталгаажуулан
-        <br />
+        Та уг төхөөрөмжөөс анх удаа нэвтэрч байгаа тул мэдээллээ баталгаажуулан
         нэвтэрнэ үү.
       </div>
 
-      {/* Bottom section: checkbox + form + button */}
+      {/* Bottom stack: checkbox pill + 3 inputs */}
       <div
         style={{
           marginTop: "auto",
           width: "100%",
-          paddingBottom: 24,
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          padding: "0 0 42px",
         }}
       >
-        {/* Checkbox row */}
+        {/* Checkbox pill */}
         <div
           style={{
+            background: COLORS.primaryLight,
+            height: 50,
+            borderRadius: 16,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: 10,
-            marginBottom: 16,
+            gap: 8,
             opacity: interpolate(local, [45, 60], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
@@ -154,15 +152,14 @@ export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
         >
           <div
             style={{
-              width: 22,
-              height: 22,
-              borderRadius: 5,
-              border: `2px solid ${checked ? COLORS.primary : COLORS.border}`,
-              background: checked ? COLORS.primary : "#fff",
+              width: 24,
+              height: 24,
+              borderRadius: 6,
+              border: `2px solid ${checked ? COLORS.primary : "#B6C2D0"}`,
+              background: checked ? COLORS.primary : "transparent",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              transition: "all 0.2s",
             }}
           >
             {checked && (
@@ -183,113 +180,40 @@ export const SceneNewDevice: React.FC<{ sceneStart: number }> = ({
               </svg>
             )}
           </div>
-          <span style={{ fontSize: 14, color: COLORS.text }}>
+          <span
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: COLORS.subtle,
+            }}
+          >
             Төхөөрөмж хадгалах
           </span>
         </div>
 
-        {/* Form fields */}
-        <FormRow
-          icon={
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4 4h16v12H5.5L4 18V4z"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M6 8l6 4 6-4"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
-          label="Утас"
-          value="808* ***2"
-          appearFrame={50}
-          local={local}
-        />
-        <FormRow
-          icon={
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-              />
-              <path
-                d="M12 8v5l3 2"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
-          label="И-мэйл"
-          value="ar******@g***.com"
-          appearFrame={58}
-          local={local}
-        />
-        <FormRow
-          icon={
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <rect
-                x="5"
-                y="11"
-                width="14"
-                height="9"
-                rx="1.5"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-              />
-              <path
-                d="M8 11V7a4 4 0 018 0v4"
-                stroke={COLORS.primary}
-                strokeWidth="2"
-              />
-            </svg>
-          }
-          label="Authenticator"
-          value="HID Authenticator"
-          appearFrame={66}
-          local={local}
-        />
-
-        {/* Primary button */}
-        <div
-          style={{
-            marginTop: 14,
-            height: 50,
-            borderRadius: 12,
-            background: `rgb(${interpolate(
-              buttonActive,
-              [0, 1],
-              [230, 31]
-            )}, ${interpolate(buttonActive, [0, 1], [234, 73])}, ${interpolate(
-              buttonActive,
-              [0, 1],
-              [242, 161]
-            )})`,
-            color: interpolate(buttonActive, [0, 1], [0, 1]) > 0.5
-              ? "#fff"
-              : COLORS.subtle,
-            fontSize: 16,
-            fontWeight: 600,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            transform: `scale(${buttonPress})`,
-            opacity: interpolate(local, [50, 65], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          Баталгаажуулах
+        {/* Form rows */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <FormRow
+            icon={<EnvelopeIcon />}
+            label="Мессеж"
+            value="808* ***2"
+            appearFrame={50}
+            local={local}
+          />
+          <FormRow
+            icon={<AtIcon />}
+            label="И-мэйл"
+            value="ar******@g***.com"
+            appearFrame={58}
+            local={local}
+          />
+          <FormRow
+            icon={<LockIcon />}
+            label="2FA баталгаажуулалт"
+            value="HID Authenticator"
+            appearFrame={66}
+            local={local}
+          />
         </div>
       </div>
     </div>
@@ -317,21 +241,19 @@ const FormRow: React.FC<{
         display: "flex",
         alignItems: "center",
         gap: 12,
-        padding: "10px 14px",
-        borderRadius: 12,
+        height: 60,
+        padding: "10px 16px",
+        borderRadius: 18,
         background: COLORS.inputBg,
-        border: `1px solid ${COLORS.border}`,
-        marginBottom: 8,
         opacity: op,
         transform: `translateY(${y}px)`,
+        boxShadow: "0 1px 2px rgba(36,36,36,0.03)",
       }}
     >
       <div
         style={{
-          width: 30,
-          height: 30,
-          borderRadius: 8,
-          background: COLORS.primaryLight,
+          width: 24,
+          height: 24,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -339,21 +261,103 @@ const FormRow: React.FC<{
       >
         {icon}
       </div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        <span style={{ fontSize: 11, color: COLORS.subtle }}>{label}</span>
-        <span style={{ fontSize: 13, color: COLORS.text, fontWeight: 500 }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          minWidth: 0,
+        }}
+      >
+        <span
+          style={{
+            fontSize: 12,
+            fontWeight: 500,
+            lineHeight: 1.4,
+            color: COLORS.subtle,
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            fontSize: 16,
+            fontWeight: 600,
+            lineHeight: "20px",
+            color: COLORS.text,
+          }}
+        >
           {value}
         </span>
       </div>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        style={{ transform: "rotate(-90deg)" }}
+      >
         <path
-          d="M9 6l6 6-6 6"
-          stroke={COLORS.subtle}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          d="M12 15l-5-5 1.4-1.4L12 12.2 15.6 8.6 17 10z"
+          fill="#242424"
         />
       </svg>
     </div>
   );
 };
+
+const EnvelopeIcon: React.FC = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <rect
+      x="3"
+      y="5"
+      width="18"
+      height="14"
+      rx="2"
+      stroke="#242424"
+      strokeWidth="1.7"
+    />
+    <path
+      d="M4 7l8 6 8-6"
+      stroke="#242424"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const AtIcon: React.FC = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="4" stroke="#242424" strokeWidth="1.7" />
+    <path
+      d="M16 8v5a2.5 2.5 0 005 0v-1a9 9 0 10-3.5 7.1"
+      stroke="#242424"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      fill="none"
+    />
+  </svg>
+);
+
+const LockIcon: React.FC = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <rect
+      x="4.5"
+      y="10.5"
+      width="15"
+      height="10"
+      rx="1.8"
+      stroke="#242424"
+      strokeWidth="1.7"
+    />
+    <path
+      d="M7.5 10.5V7.5a4.5 4.5 0 019 0v3"
+      stroke="#242424"
+      strokeWidth="1.7"
+      fill="none"
+    />
+    <circle cx="12" cy="15.3" r="1.2" fill="#242424" />
+  </svg>
+);

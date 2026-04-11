@@ -7,23 +7,23 @@ import {
 } from "remotion";
 import { COLORS } from "./PhoneFrame";
 
-// Scene 4: Face ID prompt — matches Figma node 71:3450
-// Face ID icon scales in, title + subtitle, two action buttons
+// Scene 4: Face ID prompt — Figma node 71:3450
+// Exact tokens:
+//  - Face ID container: 136×136 white bg, 32r, icon 81×81 #0054A6
+//  - Title:    "Та Face ID ашиглах уу?" — Manrope Bold 16/1.6, #242424
+//  - Subtitle: "Face ID ашиглан илүү хурдан нэвтрээрэй" — Medium 14/1.6, #75808A
+//  - Primary:  "Зөвшөөрөх" — #0054A6 bg, 50h, 16r, white 16 SemiBold
+//  - Tertiary: "Татгалзах" — no bg, text #242424 16 SemiBold
 
-export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
-  sceneStart,
-}) => {
-  const frame = useCurrentFrame();
+export const SceneFaceId: React.FC = () => {
   const { fps } = useVideoConfig();
-  const local = frame - sceneStart;
+  // Frame is already rebased to scene-local by the parent <Sequence>.
+  const local = useCurrentFrame();
 
   const iconScale = spring({
     frame: local,
     fps,
     config: { damping: 10, stiffness: 150, mass: 0.7 },
-  });
-  const iconRotate = interpolate(local, [0, 30], [-8, 0], {
-    extrapolateRight: "clamp",
   });
 
   const titleOp = interpolate(local, [18, 34], [0, 1], {
@@ -64,62 +64,69 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        padding: "0 24px",
+        padding: "0 20px",
       }}
     >
-      {/* Face ID icon */}
+      {/* Face ID container (136, white bg, 32r) */}
       <div
         style={{
-          marginTop: 200,
-          width: 140,
-          height: 140,
-          transform: `scale(${iconScale}) rotate(${iconRotate}deg)`,
+          marginTop: 246,
+          width: 136,
+          height: 136,
+          borderRadius: 32,
+          background: COLORS.bgWhite,
+          boxShadow: "0 10px 30px rgba(36,36,36,0.08)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          transform: `scale(${iconScale})`,
         }}
       >
-        <svg width="128" height="128" viewBox="0 0 128 128" fill="none">
-          {/* Rounded square frame corners */}
+        <svg width="88" height="88" viewBox="0 0 88 88" fill="none">
+          {/* Rounded square corners */}
           <path
-            d="M14 40V24a10 10 0 0110-10h16"
-            stroke={COLORS.primary}
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M88 14h16a10 10 0 0110 10v16"
-            stroke={COLORS.primary}
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M114 88v16a10 10 0 01-10 10H88"
-            stroke={COLORS.primary}
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M40 114H24a10 10 0 01-10-10V88"
-            stroke={COLORS.primary}
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          {/* Eyes */}
-          <circle cx="46" cy="56" r="3" fill={COLORS.primary} />
-          <circle cx="82" cy="56" r="3" fill={COLORS.primary} />
-          {/* Nose */}
-          <path
-            d="M64 54v18"
+            d="M10 28V18a8 8 0 018-8h10"
             stroke={COLORS.primary}
             strokeWidth="4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M60 10h10a8 8 0 018 8v10"
+            stroke={COLORS.primary}
+            strokeWidth="4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M78 60v10a8 8 0 01-8 8H60"
+            stroke={COLORS.primary}
+            strokeWidth="4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M28 78H18a8 8 0 01-8-8V60"
+            stroke={COLORS.primary}
+            strokeWidth="4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Eyes */}
+          <circle cx="32" cy="38" r="2.5" fill={COLORS.primary} />
+          <circle cx="56" cy="38" r="2.5" fill={COLORS.primary} />
+          {/* Nose */}
+          <path
+            d="M44 36v14"
+            stroke={COLORS.primary}
+            strokeWidth="3"
             strokeLinecap="round"
           />
           {/* Smile */}
           <path
-            d="M48 82c5 6 11 8 16 8s11-2 16-8"
+            d="M32 56c4 5 8 6 12 6s8-1 12-6"
             stroke={COLORS.primary}
-            strokeWidth="4"
+            strokeWidth="3"
             strokeLinecap="round"
             fill="none"
           />
@@ -130,9 +137,10 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
         style={{
           opacity: titleOp,
           transform: `translateY(${titleY}px)`,
-          marginTop: 34,
-          fontSize: 24,
+          marginTop: 36,
+          fontSize: 16,
           fontWeight: 700,
+          lineHeight: 1.6,
           color: COLORS.text,
         }}
       >
@@ -142,11 +150,12 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
       <div
         style={{
           opacity: subOp,
-          marginTop: 12,
+          marginTop: 4,
           fontSize: 14,
+          fontWeight: 500,
+          lineHeight: 1.6,
           color: COLORS.subtle,
           textAlign: "center",
-          lineHeight: 1.5,
         }}
       >
         Face ID ашиглан илүү хурдан нэвтрээрэй
@@ -156,7 +165,10 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
         style={{
           marginTop: "auto",
           width: "100%",
-          paddingBottom: 24,
+          paddingBottom: 42,
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
         }}
       >
         <div
@@ -164,7 +176,7 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
             opacity: btn1Op,
             transform: `translateY(${btn1Y}px)`,
             height: 50,
-            borderRadius: 12,
+            borderRadius: 16,
             background: COLORS.primary,
             color: "#fff",
             fontSize: 16,
@@ -172,7 +184,6 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            marginBottom: 10,
           }}
         >
           Зөвшөөрөх
@@ -182,10 +193,9 @@ export const SceneFaceId: React.FC<{ sceneStart: number }> = ({
             opacity: btn2Op,
             transform: `translateY(${btn2Y}px)`,
             height: 50,
-            borderRadius: 12,
-            background: "#fff",
-            color: COLORS.primary,
-            border: `1.5px solid ${COLORS.primary}`,
+            borderRadius: 16,
+            background: "transparent",
+            color: COLORS.text,
             fontSize: 16,
             fontWeight: 600,
             display: "flex",
